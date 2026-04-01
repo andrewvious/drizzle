@@ -12,6 +12,12 @@ pub struct Hourly {
 }
 
 #[derive(Debug)]
+pub enum RainLevel {
+    Heavy(u8, String),
+    Light(u8, String),
+}
+
+#[derive(Debug)]
 pub enum RainwatchError {
     Http(reqwest::Error),
     NoData,
@@ -25,8 +31,6 @@ impl std::fmt::Display for RainwatchError {
         }
     }
 }
-
-// impl std::error::Error for RainwatchError {}
 
 impl From<reqwest::Error> for RainwatchError {
     fn from(err: reqwest::Error) -> Self {

@@ -1,4 +1,4 @@
-use drizzle::{Forecast, RainwatchError};
+use drizzle::{Forecast, RainLevel, RainwatchError};
 
 // TODO: hardcoded to Houston for now, maybe turn into CLI app?
 const URL: &str = "https://api.open-meteo.com/v1/forecast\
@@ -14,11 +14,16 @@ async fn main() -> Result<(), RainwatchError> {
         .precipitation_probability
         .iter()
         .copied()
-        .zip(&forecast.hourly.time)
-        .find(|(prob, _)| *prob >= 40);
+        .zip(forecast.hourly.time.iter().cloned())
+        .find_map(|(prob, time)| match prob {
+            40..=100 => Some(RainLevel::Heavy(prob, time)),
+            10..=39 => Some(RainLevel::Light(prob, time)),
+            _ => None,
+        });
 
     match next_rain {
-        Some((prob, time)) => println!("Rain likely at {time} ({prob}%)"),
+        Some(RainLevel::Heavy(prob, time)) => println!("Rain likely at {time} ({prob}%)"),
+        Some(RainLevel::Light(prob, time)) => println!("Light rain likely at {time} ({prob}%)"),
         None => println!("No rain expected today!"),
     }
 
