@@ -18,22 +18,28 @@ pub enum RainLevel {
 }
 
 #[derive(Debug)]
-pub enum RainwatchError {
+pub enum DrizzleError {
     Http(reqwest::Error),
     NoData,
 }
 
-impl std::fmt::Display for RainwatchError {
+impl std::fmt::Display for DrizzleError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            RainwatchError::Http(err) => write!(f, "HTTP error: {err}"),
-            RainwatchError::NoData => write!(f, "No forecast data returned"),
+            DrizzleError::Http(err) => write!(f, "HTTP error: {err}"),
+            DrizzleError::NoData => write!(f, "No forecast data returned"),
         }
     }
 }
 
-impl From<reqwest::Error> for RainwatchError {
+impl From<reqwest::Error> for DrizzleError {
     fn from(err: reqwest::Error) -> Self {
-        RainwatchError::Http(err)
+        DrizzleError::Http(err)
     }
+}
+
+pub fn is_future_hour(time: &str) -> bool {
+    chrono::NaiveDateTime::parse_from_str(time, "%Y-%m-%dT%H:%M")
+        .map(|t| t > chrono::Local::now().naive_utc())
+        .unwrap_or(false)
 }
